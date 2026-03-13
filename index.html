@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puedo lavar?</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="page-header">
+        <h1 class="title"><span class="emoji">🌊</span> Puedo lavar?</h1>
+        <p class="subtitle">¿Listo para lavar? Descubrilo ahora</p>
+    </header>
+
+    <div class="app-wrapper">
+        <aside class="sidebar">
+            <div class="promo-card">
+                <h3 class="promo-title">🚀 ¿Tenés un lavadero?</h3>
+                <p class="promo-text">Promocioná tu negocio y alcanzá miles de usuarios.</p>
+                <ul class="promo-features">
+                    <li>✅ Visibilidad inmediata</li>
+                    <li>✅ Clientes directos</li>
+                    <li>✅ Promo exclusiva</li>
+                </ul>
+                <a href="mailto:contacto@podolavar.com?subject=Promoción lavadero" class="promo-btn">Contactános</a>
+            </div>
+
+            <div class="nearby-card" id="nearby-section">
+                <h3 class="nearby-title">📍 ¿Dónde lavar cerca?</h3>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-tipo="todos">Todos</button>
+                    <button class="filter-btn" data-tipo="auto">🚗 Autos</button>
+                    <button class="filter-btn" data-tipo="ropa">👕 Ropa</button>
+                </div>
+                <div id="lugares-list" class="lugares-list"></div>
+            </div>
+        </aside>
+
+        <div class="container">
+        <main>
+            <div class="main-layout">
+                <div class="search-column">
+                    <section class="search-section">
+                        <div class="search-box">
+                            <input type="text" id="provincia" placeholder="Provincia" class="input-field">
+                            <input type="text" id="localidad" placeholder="Ciudad" class="input-field">
+                            <button id="buscar-btn" class="search-btn">🔍 Buscar</button>
+                        </div>
+                        <button id="mi-ubicacion-btn" class="location-btn">📍 Mi ubicación</button>
+                    </section>
+                </div>
+
+                <div class="results-column">
+                    <section id="resultado" class="result-section hidden">
+                        <div class="weather-card">
+                            <div class="location-info">
+                                <h2 id="ciudad-nombre">Ciudad</h2>
+                                <p id="pais-mostrar"><span class="flag">🇦🇷</span> Argentina</p>
+                            </div>
+                            <div class="weather-main">
+                                <img id="weather-icon" src="" alt="Icono del clima" class="weather-img">
+                                <div class="temp-display">
+                                    <span id="temperatura" class="temp-big">--</span>
+                                    <span class="temp-unit">°C</span>
+                                </div>
+                                <p id="descripcion" class="weather-description">Descripción</p>
+                            </div>
+                            <div class="weather-details">
+                                <div class="detail-item">
+                                    <span class="detail-label">💧 Lluvia</span>
+                                    <span id="prob-lluvia" class="detail-value">--%</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">💦 Humedad</span>
+                                    <span id="humedad" class="detail-value">--%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="recomendacion" class="recommendation-card">
+                            <div class="recommendation-icon" id="rec-icon"></div>
+                            <h2 id="rec-titulo" class="recommendation-title">SI puedes lavar</h2>
+                            <div class="recommendations-list">
+                                <div class="rec-item" id="rec-auto">
+                                    <span class="rec-label">🚗 Auto</span>
+                                    <span class="rec-value" id="rec-auto-valor">--</span>
+                                </div>
+                                <div class="rec-item" id="rec-ropa">
+                                    <span class="rec-label">👕 Ropa</span>
+                                    <span class="rec-value" id="rec-ropa-valor">--</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="error" class="error-section hidden">
+                        <p id="error-mensaje">Error al obtener datos del clima</p>
+                    </section>
+                </div>
+            </div>
+        </main>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+﻿const rainThreshold = 60;
+let filtroActual = 'todos';
+
+const lugaresDB = [
+    { nombre: "Lavadero Express", direccion: "Av. Principal 123", lat: -34.6, lon: -58.4, tipo: "auto" },
+    { nombre: "Lavandería Central", direccion: " calle 25 de Mayo 45", lat: -34.61, lon: -58.38, tipo: "ropa" },
+    { nombre: "AutoLimpio", direccion: "Av. San Martín 200", lat: -34.58, lon: -58.42, tipo: "auto" },
+    { nombre: "Wash & Dry", direccion: "Av. del Libertador 350", lat: -34.59, lon: -58.39, tipo: "ropa" },
+    { nombre: "Lavadero 24hs", direccion: "Av. Rivadavia 500", lat: -34.62, lon: -58.41, tipo: "auto" },
+    { nombre: "EcoLimpio", direccion: "Calle Juan B. Justo 80", lat: -34.57, lon: -58.43, tipo: "ropa" },
+    { nombre: "CarWash Premium", direccion: "Av. Buenos Aires 120", lat: -34.605, lon: -58.385, tipo: "auto" },
+    { nombre: "LavaFácil", direccion: "Av. Córdoba 450", lat: -34.595, lon: -58.395, tipo: "ropa" },
+    { nombre: "FullWash", direccion: "Calle Mitre 250", lat: -34.615, lon: -58.405, tipo: "auto" },
+    { nombre: "Tintorería Express", direccion: "Av. Santa Fe 300", lat: -34.585, lon: -58.375, tipo: "ropa" }
+];
+
+let coordenadasActuales = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            filtroActual = btn.dataset.tipo;
+            if (coordenadasActuales) {
+                mostrarLugaresCercanos(coordenadasActuales.lat, coordenadasActuales.lon);
+            }
+        });
+    });
+});
+
+function distanciaKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+}
+
+function mostrarLugaresCercanos(lat, lon) {
+    const lugaresList = document.getElementById('lugares-list');
+    if (!lugaresList) return;
+    
+    coordenadasActuales = { lat, lon };
+    
+    let lugaresFiltrados = lugaresDB.map(l => ({
+        ...l,
+        distancia: distanciaKm(lat, lon, l.lat, l.lon)
+    })).filter(l => l.distancia < 50);
+    
+    if (filtroActual !== 'todos') {
+        lugaresFiltrados = lugaresFiltrados.filter(l => l.tipo === filtroActual);
+    }
+    
+    const lugaresOrdenados = lugaresFiltrados.sort((a, b) => a.distancia - b.distancia).slice(0, 5);
+    
+    if (lugaresOrdenados.length === 0) {
+        lugaresList.innerHTML = '<p style="color:#64748b;font-size:0.85rem;">No hay lavaderos registrados cerca.</p>';
+        return;
+    }
+    
+    lugaresList.innerHTML = lugaresOrdenados.map(l => `
+        <div class="lugar-item">
+            <div class="lugar-nombre">${l.nombre}</div>
+            <div class="lugar-direccion">${l.direccion}</div>
+            <span class="lugar-tipo ${l.tipo}">${l.tipo === 'auto' ? '🚗 Auto' : '👕 Ropa'}</span>
+            <div class="lugar-dist">📍 A ${l.distancia.toFixed(1)} km</div>
+        </div>
+    `).join('');
+}
+
+async function searchWeather() {
+    const provincia = document.getElementById('provincia').value.trim();
+    const localidad = document.getElementById('localidad').value.trim();
+    if (!provincia || !localidad) {
+        showError('Completa provincia y ciudad');
+        return;
+    }
+    const query = localidad + ', ' + provincia;
+    await getWeather(query);
+}
+async function getWeatherByLocation() {
+    if (!navigator.geolocation) {
+        showError('Tu navegador no soporta geolocalizacion');
+        return;
+    }
+    navigator.geolocation.getCurrentPosition(async (position) => {
+        await getWeatherByCoords(position.coords.latitude, position.coords.longitude);
+    }, (error) => {
+        showError('No se pudo obtener tu ubicacion');
+    });
+}
+async function getWeather(query) {
+    try {
+        hideError();
+        showLoading();
+        console.log('Buscando:', query);
+        // Usar Nominatim (OpenStreetMap) para geocoding
+        const geoUrl = 'https://nominatim.openstreetmap.org/search?format=json&q=' + encodeURIComponent(query + ', Argentina') + '&limit=1&accept-language=es';
+        console.log('URL:', geoUrl);
+        const geoResponse = await fetch(geoUrl, {
+            headers: { 'User-Agent': 'PuedoLavar App/1.0' }
+        });
+        const geoData = await geoResponse.json();
+        console.log('Respuesta geocoding:', geoData);
+        if (!geoData || geoData.length === 0) {
+            showError('Ubicacion no encontrada');
+            return;
+        }
+        const result = geoData[0];
+        const lat = parseFloat(result.lat);
+        const lon = parseFloat(result.lon);
+        const cityName = result.display_name.split(',')[0];
+        await getWeatherByCoords(lat, lon, cityName, 'AR');
+    } catch (error) {
+        showError('Error al buscar ubicacion');
+    }
+}
+async function getWeatherByCoords(lat, lon, name, country) {
+    try {
+        // API mejorada con más datos: sensación térmica, presión, viento
+        const weatherUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,precipitation_probability,precipitation,rain,showers,surface_pressure,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,precipitation_probability,weather_code&timezone=auto&lang=es';
+        const response = await fetch(weatherUrl);
+        const data = await response.json();
+        const cityName = name;
+        displayWeather(data, cityName, country, lat, lon);
+        saveSearch(name);
+    } catch (error) {
+        showError('Error al obtener datos del clima');
+    }
+}
+function displayWeather(data, cityName, cityCountry, lat, lon) {
+    const current = data.current;
+    const temp = Math.round(current.temperature_2m);
+    const feelsLike = Math.round(current.apparent_temperature);
+    const humidity = current.relative_humidity_2m;
+    const pressure = Math.round(current.surface_pressure);
+    const windSpeed = Math.round(current.wind_speed_10m);
+    const weatherCode = current.weather_code;
+    const pop = current.precipitation_probability || 0;
+    const precipitation = current.precipitation || 0;
+    const isRaining = current.rain || current.showers || precipitation > 0 || weatherCode > 50;
+    const description = getWeatherDescription(weatherCode);
+    const icon = getWeatherIcon(weatherCode);
+    
+    // Mostrar datos en el HTML
+    document.getElementById('ciudad-nombre').textContent = cityName;
+    document.getElementById('pais-mostrar').textContent = cityCountry || 'Argentina';
+    document.getElementById('temperatura').textContent = temp;
+    document.getElementById('humedad').textContent = humidity + '%';
+    document.getElementById('descripcion').textContent = description;
+    document.getElementById('prob-lluvia').textContent = pop + '%';
+    document.getElementById('weather-icon').src = icon;
+    
+    // Agregar datos extras si no existen
+    if (!document.getElementById('extra-details')) {
+        const extraDiv = document.createElement('div');
+        extraDiv.id = 'extra-details';
+        extraDiv.style.cssText = 'display:flex;justify-content:space-around;padding:15px 0;border-top:1px solid #ddd;margin-top:15px;';
+        extraDiv.innerHTML = '<div style="text-align:center;"><span style="font-size:0.8rem;color:#666;">Sensación</span><br><span id="feels-like" style="font-weight:600;">' + feelsLike + '°</span></div><div style="text-align:center;"><span style="font-size:0.8rem;color:#666;">Viento</span><br><span id="wind-speed" style="font-weight:600;">' + windSpeed + ' km/h</span></div><div style="text-align:center;"><span style="font-size:0.8rem;color:#666;">Presión</span><br><span id="pressure" style="font-weight:600;">' + pressure + ' hPa</span></div>';
+        document.querySelector('.weather-details').appendChild(extraDiv);
+    } else {
+        document.getElementById('feels-like').textContent = feelsLike + '°';
+        document.getElementById('wind-speed').textContent = windSpeed + ' km/h';
+        document.getElementById('pressure').textContent = pressure + ' hPa';
+    }
+    
+    // Mejor lógica de recomendación
+    const canWash = pop < rainThreshold && !isRaining && windSpeed < 40;
+    const recIcon = document.getElementById('rec-icon');
+    const recTitulo = document.getElementById('rec-titulo');
+    if (canWash) {
+        recIcon.textContent = '🚗✨';
+        recTitulo.textContent = 'SÍ puedes lavar';
+        recTitulo.classList.remove('no-wash');
+        recTitulo.classList.add('yes-wash');
+    } else {
+        recIcon.textContent = '🌧️❌';
+        recTitulo.textContent = 'NO conviene';
+        recTitulo.classList.remove('yes-wash');
+        recTitulo.classList.add('no-wash');
+    }
+    document.getElementById('rec-auto-valor').textContent = canWash ? '✅ Sí' : '❌ No';
+    document.getElementById('rec-ropa-valor').textContent = canWash ? '✅ Sí' : '❌ No';
+    document.getElementById('resultado').classList.remove('hidden');
+    
+    // Mostrar lugares cercanos
+    mostrarLugaresCercanos(lat, lon);
+    
+    // Habilitar botón de búsqueda
+    hideLoading();
+    
+    // Guardar datos para compartir
+    window.currentWeather = { cityName, temp, humidity, pop, description, canWash, lat, lon, feelsLike, windSpeed, pressure };
+    
+    // Agregar botones de compartir si no existen
+    if (!document.getElementById('share-buttons')) {
+        const shareDiv = document.createElement('div');
+        shareDiv.id = 'share-buttons';
+        shareDiv.className = 'share-section';
+        shareDiv.innerHTML = '<p class="share-title">¿Querés compartir esta info con alguien? 📤</p><div style="display:flex;gap:10px;justify-content:center;"><button onclick="shareWhatsApp()" style="padding:12px 24px;background:#25D366;color:white;border:none;border-radius:10px;cursor:pointer;font-weight:600;font-size:1rem;">📱 WhatsApp</button><button onclick="shareEmail()" style="padding:12px 24px;background:#EA4335;color:white;border:none;border-radius:10px;cursor:pointer;font-weight:600;font-size:1rem;">📧 Email</button></div>';
+        document.getElementById('recomendacion').appendChild(shareDiv);
+        
+        // Agregar sección de suscripción
+        const subDiv = document.createElement('div');
+        subDiv.className = 'subscribe-section';
+        subDiv.innerHTML = '<p class="subscribe-title">🔔 ¿Querés que te avisemos cuando puedas lavar?</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:15px;"><input type="email" id="sub-email" placeholder="Tu email" style="padding:12px;border:2px solid #ddd;border-radius:10px;flex:1;min-width:120px;font-size:1rem;"><input type="tel" id="sub-whatsapp" placeholder="Tu WhatsApp" style="padding:12px;border:2px solid #ddd;border-radius:10px;flex:1;min-width:120px;font-size:1rem;"><button onclick="suscribirse()" style="padding:12px 20px;background:#0096c7;color:white;border:none;border-radius:10px;cursor:pointer;font-weight:600;font-size:1rem;">Suscribirse</button></div><p id="sub-mensaje" style="text-align:center;margin-top:12px;font-size:0.9rem;"></p>';
+        document.getElementById('recomendacion').appendChild(subDiv);
+    }
+}
+
+function suscribirse() {
+    const email = document.getElementById('sub-email').value.trim();
+    const whatsapp = document.getElementById('sub-whatsapp').value.trim();
+    const w = window.currentWeather;
+    
+    if (!email && !whatsapp) {
+        document.getElementById('sub-mensaje').textContent = 'Ingresa email o WhatsApp';
+        document.getElementById('sub-mensaje').style.color = 'red';
+        return;
+    }
+    
+    // Guardar suscripción en localStorage
+    const suscripcion = {
+        email: email,
+        whatsapp: whatsapp,
+        ciudad: w.cityName,
+        lat: w.lat,
+        lon: w.lon,
+        fecha: new Date().toISOString()
+    };
+    
+    let suscripciones = JSON.parse(localStorage.getItem('suscripciones') || '[]');
+    suscripciones.push(suscripcion);
+    localStorage.setItem('suscripciones', JSON.stringify(suscripciones));
+    
+    document.getElementById('sub-mensaje').textContent = '¡Suscrito! Te avisaremos cuando puedas lavar.';
+    document.getElementById('sub-mensaje').style.color = 'green';
+    
+    // Simular envío de notificación
+    if (w.canWash) {
+        const mensaje = `¡${w.cityName}! Actualmente podés lavar el auto y la ropa. Temperatura: ${w.temp}°C, Lluvia: ${w.pop}%`;
+        if (email) {
+            window.open('mailto:' + email + '?subject=Puedes lavar en ' + w.cityName + '&body=' + encodeURIComponent(mensaje), '_blank');
+        }
+    }
+}
+
+function shareWhatsApp() {
+    const w = window.currentWeather;
+    if (!w) return;
+    const text = `*Puedo lavar?* - ${w.cityName}
+Temperatura: ${w.temp}°C
+Clima: ${w.description}
+Lluvia: ${w.pop}%
+Humedad: ${w.humidity}%
+${w.canWash ? '✅ SI puedes lavar' : '❌ NO conviene'}
+Auto: ${w.canWash ? 'Si' : 'No'}
+Ropa: ${w.canWash ? 'Si' : 'No'}`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+}
+
+function shareEmail() {
+    const w = window.currentWeather;
+    if (!w) return;
+    const subject = 'Clima en ' + w.cityName + ' - Puedo lavar?';
+    const body = `Clima actual en ${w.cityName}:
+- Temperatura: ${w.temp}°C
+- Condición: ${w.description}
+- Probabilidad de lluvia: ${w.pop}%
+- Humedad: ${w.humedad}%
+
+${w.canWash ? '✅ SI puedes lavar el auto y la ropa' : '❌ NO conviene lavar'}
+
+Generado por Puedo lavar?`;
+    window.open('mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body), '_blank');
+}
+function getWeatherDescription(code) {
+    const d = {0:'Cielo despejado',1:'Mayormente despejado',2:'Parcialmente nublado',3:'Nublado',45:'Niebla',48:'Niebla',51:'Llovizna',53:'Llovizna',55:'Llovizna',61:'Lluvia',63:'Lluvia',65:'Lluvia',71:'Nieve',73:'Nieve',75:'Nieve',80:'Chubascos',81:'Chubascos',82:'Chubascos',95:'Tormenta',96:'Tormenta',99:'Tormenta'};
+    return d[code] || 'Desconocido';
+}
+function getWeatherIcon(code) {
+    const i = {0:'01d',1:'01d',2:'02d',3:'03d',45:'50d',48:'50d',51:'09d',53:'09d',55:'09d',61:'10d',63:'10d',65:'10d',71:'13d',73:'13d',75:'13d',80:'09d',81:'09d',82:'09d',95:'11d',96:'11d',99:'11d'};
+    return 'https://openweathermap.org/img/wn/' + (i[code] || '01d') + '@2x.png';
+}
+function showError(m) { document.getElementById('error-mensaje').textContent = m; document.getElementById('error').classList.remove('hidden'); document.getElementById('resultado').classList.add('hidden'); }
+function hideError() { document.getElementById('error').classList.add('hidden'); }
+function showLoading() { document.getElementById('buscar-btn').textContent = 'Cargando...'; document.getElementById('buscar-btn').disabled = true; }
+function hideLoading() { document.getElementById('buscar-btn').textContent = 'Consultar clima'; document.getElementById('buscar-btn').disabled = false; }
+function saveSearch(c) { localStorage.setItem('lastCity', c); }
+function loadLastSearch() { const c = localStorage.getItem('lastCity'); if (c) document.getElementById('localidad').value = c; }
+document.getElementById('buscar-btn').addEventListener('click', searchWeather);
+document.getElementById('mi-ubicacion-btn').addEventListener('click', getWeatherByLocation);
+document.getElementById('localidad').addEventListener('keypress', (e) => { if (e.key === 'Enter') searchWeather(); });
+loadLastSearch();
