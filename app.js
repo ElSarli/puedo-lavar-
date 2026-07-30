@@ -60,7 +60,7 @@ function initMap(lat, lon) {
     
     document.getElementById('mapa-section').classList.remove('hidden');
     
-    map = L.map('mapa', { zoomControl: true }).setView([lat, lon], 10);
+    map = L.map('mapa', { zoomControl: true }).setView([lat, lon], 12);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap'
     }).addTo(map);
@@ -95,7 +95,7 @@ function actualizarMapa(lat, lon) {
         mapMarkers.push(marker);
     });
     
-    // Centrar en la ciudad con zoom 10 (aproximadamente 30km de radio)
+    // Centrar en la ciudad con zoom 12
     map.setView([lat, lon], 10);
 }
 
