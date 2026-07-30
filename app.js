@@ -1,4 +1,4 @@
-﻿const rainThreshold = 60;
+const rainThreshold = 60;
 let filtroActual = 'todos';
 
 const lugaresDB = [
@@ -16,19 +16,6 @@ const lugaresDB = [
 
 let coordenadasActuales = null;
 
-document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            filtroActual = btn.dataset.tipo;
-            if (coordenadasActuales) {
-                mostrarLugaresCercanos(coordenadasActuales.lat, coordenadasActuales.lon);
-            }
-        });
-    });
-});
-
 function distanciaKm(lat1, lon1, lat2, lon2) {
     const R = 6371;
     const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -38,6 +25,79 @@ function distanciaKm(lat1, lon1, lat2, lon2) {
         Math.sin(dLon/2) * Math.sin(dLon/2);
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
     return R * c;
+}
+
+let map = null;
+let mapMarkers = [];
+
+function getPromedioEstrellas(nombre) {
+    const resenas = JSON.parse(localStorage.getItem('resenas_' + nombre) || '[]');
+    if (resenas.length === 0) return 0;
+    return resenas.reduce((s, r) => s + r.estrellas, 0) / resenas.length;
+}
+
+function renderEstrellas(promedio, interactivo, nombre) {
+    let html = '<div class="lugar-stars">';
+    for (let i = 1; i <= 5; i++) {
+        if (i <= Math.round(promedio)) {
+            html += '<span class="active">&#9733;</span>';
+        } else {
+            html += '<span class="empty">&#9733;</span>';
+        }
+    }
+    html += '</div>';
+    if (interactivo) {
+        html += '<button class="lugar-review-btn" onclick="abrirResenna(\'' + nombre.replace(/'/g, "\\'") + '\')">✍️ Reseñar</button>';
+    }
+    return html;
+}
+
+function initMap(lat, lon) {
+    if (map) { map.remove(); map = null; }
+    mapMarkers = [];
+    const mapDiv = document.getElementById('mapa');
+    if (!mapDiv) return;
+    
+    map = L.map('mapa').setView([lat, lon], 11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+    
+    document.getElementById('mapa-section').classList.remove('hidden');
+    setTimeout(() => map.invalidateSize(), 300);
+}
+
+function actualizarMapa(lat, lon) {
+    if (!map) { initMap(lat, lon); }
+    if (!map) return;
+    
+    mapMarkers.forEach(m => map.removeLayer(m));
+    mapMarkers = [];
+    
+    let lugares = lugaresDB.map(l => ({
+        ...l,
+        distancia: distanciaKm(lat, lon, l.lat, l.lon)
+    })).filter(l => l.distancia < 50);
+    
+    if (filtroActual !== 'todos') {
+        lugares = lugares.filter(l => l.tipo === filtroActual);
+    }
+    
+    const emojis = { auto: '🚗', ropa: '👕' };
+    lugares.forEach(l => {
+        const marker = L.marker([l.lat, l.lon]).addTo(map);
+        const prom = getPromedioEstrellas(l.nombre);
+        marker.bindPopup('<b>' + l.nombre + '</b><br>' + l.direccion +
+            '<br>' + (emojis[l.tipo] || '') + ' ' + l.tipo +
+            '<br>⭐ ' + prom.toFixed(1) + '/5' +
+            '<br>📍 ' + l.distancia.toFixed(1) + ' km');
+        mapMarkers.push(marker);
+    });
+    
+    if (mapMarkers.length > 0) {
+        const group = L.featureGroup(mapMarkers);
+        map.fitBounds(group.getBounds().pad(0.1));
+    }
 }
 
 function mostrarLugaresCercanos(lat, lon) {
@@ -62,15 +122,75 @@ function mostrarLugaresCercanos(lat, lon) {
         return;
     }
     
-    lugaresList.innerHTML = lugaresOrdenados.map(l => `
-        <div class="lugar-item">
-            <div class="lugar-nombre">${l.nombre}</div>
-            <div class="lugar-direccion">${l.direccion}</div>
-            <span class="lugar-tipo ${l.tipo}">${l.tipo === 'auto' ? '🚗 Auto' : '👕 Ropa'}</span>
-            <div class="lugar-dist">📍 A ${l.distancia.toFixed(1)} km</div>
-        </div>
-    `).join('');
+    lugaresList.innerHTML = lugaresOrdenados.map(l => {
+        const prom = getPromedioEstrellas(l.nombre);
+        return '<div class="lugar-item">' +
+            '<div class="lugar-nombre">' + l.nombre + '</div>' +
+            '<div class="lugar-direccion">' + l.direccion + '</div>' +
+            '<span class="lugar-tipo ' + l.tipo + '">' + (l.tipo === 'auto' ? '🚗 Auto' : '👕 Ropa') + '</span>' +
+            '<div class="lugar-dist">📍 A ' + l.distancia.toFixed(1) + ' km</div>' +
+            renderEstrellas(prom, true, l.nombre) +
+        '</div>';
+    }).join('');
+    
+    // Inicializar mapa
+    initMap(lat, lon);
+    actualizarMapa(lat, lon);
 }
+
+// Sistema de reseñas
+function abrirResenna(nombre) {
+    document.getElementById('review-lugar-nombre').textContent = nombre;
+    document.getElementById('review-text').value = '';
+    document.querySelectorAll('.review-stars span').forEach(s => s.classList.remove('active'));
+    document.getElementById('review-modal').classList.remove('hidden');
+    
+    document.querySelectorAll('.review-stars span').forEach(s => {
+        s.onclick = function() {
+            document.querySelectorAll('.review-stars span').forEach(sp => sp.classList.remove('active'));
+            this.classList.add('active');
+            let prev = this.previousElementSibling;
+            while (prev) { prev.classList.add('active'); prev = prev.previousElementSibling; }
+        };
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('review-close').onclick = function() {
+        document.getElementById('review-modal').classList.add('hidden');
+    };
+    
+    document.getElementById('review-save').onclick = function() {
+        const nombre = document.getElementById('review-lugar-nombre').textContent;
+        const estrellas = document.querySelectorAll('.review-stars span.active').length;
+        const comentario = document.getElementById('review-text').value.trim();
+        
+        if (estrellas === 0) { alert('Seleccioná al menos 1 estrella'); return; }
+        
+        const resenas = JSON.parse(localStorage.getItem('resenas_' + nombre) || '[]');
+        resenas.push({ estrellas, comentario, fecha: new Date().toISOString() });
+        localStorage.setItem('resenas_' + nombre, JSON.stringify(resenas));
+        
+        document.getElementById('review-modal').classList.add('hidden');
+        
+        // Refrescar lista y mapa
+        if (coordenadasActuales) {
+            mostrarLugaresCercanos(coordenadasActuales.lat, coordenadasActuales.lon);
+        }
+    };
+    
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            filtroActual = btn.dataset.tipo;
+            if (coordenadasActuales) {
+                mostrarLugaresCercanos(coordenadasActuales.lat, coordenadasActuales.lon);
+                actualizarMapa(coordenadasActuales.lat, coordenadasActuales.lon);
+            }
+        });
+    });
+});
 
 function displayForecast(daily) {
     const forecastDays = document.getElementById('forecast-days');

@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Puedo lavar?</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
     <header class="page-header">
@@ -97,6 +99,11 @@
                             <h3 class="forecast-title">📅 Pronóstico próximos días</h3>
                             <div id="forecast-days" class="forecast-days"></div>
                         </div>
+
+                        <div id="mapa-section" class="map-section hidden">
+                            <h3 class="forecast-title">🗺️ Lavaderos cercanos</h3>
+                            <div id="mapa" class="map-container"></div>
+                        </div>
                     </section>
 
                     <section id="error" class="error-section hidden">
@@ -105,6 +112,22 @@
                 </div>
             </div>
         </main>
+        </div>
+    </div>
+
+    <div id="review-modal" class="review-modal hidden">
+        <div class="review-modal-content">
+            <span id="review-close" class="review-close">&times;</span>
+            <h3 id="review-lugar-nombre">Lavadero</h3>
+            <div class="review-stars" id="review-stars">
+                <span data-val="1">&#9733;</span>
+                <span data-val="2">&#9733;</span>
+                <span data-val="3">&#9733;</span>
+                <span data-val="4">&#9733;</span>
+                <span data-val="5">&#9733;</span>
+            </div>
+            <textarea id="review-text" placeholder="Dejá tu comentario..." rows="3"></textarea>
+            <button id="review-save" class="promo-btn" style="background:linear-gradient(135deg,#10b981,#34d399)">Guardar reseña</button>
         </div>
     </div>
 

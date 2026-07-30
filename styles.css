@@ -385,6 +385,83 @@ footer a { color: #fff; text-decoration: underline; }
 .forecast-day-status.ok { background: #d1fae5; color: #059669; }
 .forecast-day-status.bad { background: #fef2f2; color: #dc2626; }
 
+.map-section { margin-top: 20px; }
+.map-container { height: 250px; border-radius: 12px; border: 2px solid #bae6fd; overflow: hidden; }
+
+.lugar-stars {
+    color: #f59e0b;
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    margin: 4px 0;
+}
+.lugar-stars .empty { color: #d1d5db; }
+.lugar-review-btn {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 10px;
+    background: transparent;
+    color: #0096c7;
+    border: 1px solid #0096c7;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+.lugar-review-btn:hover { background: #0096c7; color: white; }
+
+.review-modal {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+.review-modal-content {
+    background: white;
+    border-radius: 16px;
+    padding: 30px;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.review-close {
+    float: right;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #64748b;
+}
+.review-modal h3 { color: #023e8a; margin-bottom: 15px; font-size: 1.3rem; }
+.review-stars {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+.review-stars span {
+    font-size: 2.5rem;
+    color: #d1d5db;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+.review-stars span:hover,
+.review-stars span.active { color: #f59e0b; }
+#review-text {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    resize: vertical;
+    margin-bottom: 15px;
+}
+.review-modal .promo-btn { width: 100%; border: none; cursor: pointer; }
+
 @media (max-width: 900px) {
     .app-wrapper {
         flex-direction: column-reverse;
