@@ -227,7 +227,7 @@ function displayForecast(daily) {
     document.getElementById('pronostico').classList.remove('hidden');
 }
 
-function searchWeather() {
+async function searchWeather() {
     const provincia = document.getElementById('provincia').value.trim();
     const localidad = document.getElementById('localidad').value.trim();
     if (!provincia || !localidad) {
