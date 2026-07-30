@@ -323,6 +323,68 @@ footer a { color: #fff; text-decoration: underline; }
     box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4);
 }
 
+.forecast-section {
+    margin-top: 20px;
+}
+.forecast-title {
+    font-size: 1.1rem;
+    color: #023e8a;
+    margin-bottom: 12px;
+    font-weight: 700;
+    text-align: center;
+}
+.forecast-days {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 5px;
+}
+.forecast-day {
+    background: white;
+    border-radius: 12px;
+    padding: 12px;
+    min-width: 100px;
+    flex: 1;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border: 1px solid #e2e8f0;
+}
+.forecast-day-name {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #023e8a;
+    margin-bottom: 6px;
+}
+.forecast-day-icon {
+    font-size: 1.8rem;
+    margin-bottom: 4px;
+}
+.forecast-day-temp {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #023e8a;
+}
+.forecast-day-temp span {
+    font-size: 0.8rem;
+    color: #64748b;
+    font-weight: 400;
+}
+.forecast-day-rain {
+    font-size: 0.8rem;
+    color: #0096c7;
+    margin-top: 4px;
+    font-weight: 600;
+}
+.forecast-day-status {
+    font-size: 0.75rem;
+    margin-top: 6px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-weight: 600;
+}
+.forecast-day-status.ok { background: #d1fae5; color: #059669; }
+.forecast-day-status.bad { background: #fef2f2; color: #dc2626; }
+
 @media (max-width: 900px) {
     .app-wrapper {
         flex-direction: column-reverse;

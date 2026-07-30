@@ -72,7 +72,42 @@ function mostrarLugaresCercanos(lat, lon) {
     `).join('');
 }
 
-async function searchWeather() {
+function displayForecast(daily) {
+    const forecastDays = document.getElementById('forecast-days');
+    if (!forecastDays) return;
+    
+    const days = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const hoy = new Date().getDay();
+    
+    const weatherEmoji = {
+        0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',55:'🌦️',
+        61:'🌧️',63:'🌧️',65:'🌧️',71:'🌨️',73:'🌨️',75:'🌨️',
+        80:'🌦️',81:'🌦️',82:'🌦️',95:'⛈️',96:'⛈️',99:'⛈️'
+    };
+    
+    forecastDays.innerHTML = daily.time.map(function(time, i) {
+        if (i === 0) return '';
+        const d = new Date(time + 'T12:00:00');
+        const dayName = i === 1 ? 'Mañana' : days[d.getDay()];
+        const tempMax = Math.round(daily.temperature_2m_max[i]);
+        const tempMin = Math.round(daily.temperature_2m_min[i]);
+        const pop = daily.precipitation_probability_max[i];
+        const code = daily.weather_code[i];
+        const emoji = weatherEmoji[code] || '☀️';
+        const canWash = pop < rainThreshold;
+        return '<div class="forecast-day">' +
+            '<div class="forecast-day-name">' + dayName + '</div>' +
+            '<div class="forecast-day-icon">' + emoji + '</div>' +
+            '<div class="forecast-day-temp">' + tempMax + '° <span>↓' + tempMin + '°</span></div>' +
+            '<div class="forecast-day-rain">💧 ' + (pop || 0) + '%</div>' +
+            '<div class="forecast-day-status ' + (canWash ? 'ok' : 'bad') + '">' +
+            (canWash ? '✅ Lavar' : '❌ No') + '</div></div>';
+    }).join('');
+    
+    document.getElementById('pronostico').classList.remove('hidden');
+}
+
+function searchWeather() {
     const provincia = document.getElementById('provincia').value.trim();
     const localidad = document.getElementById('localidad').value.trim();
     if (!provincia || !localidad) {
@@ -121,8 +156,7 @@ async function getWeather(query) {
 }
 async function getWeatherByCoords(lat, lon, name, country) {
     try {
-        // API mejorada con más datos: sensación térmica, presión, viento
-        const weatherUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,precipitation_probability,precipitation,rain,showers,surface_pressure,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,precipitation_probability,weather_code&timezone=auto&lang=es';
+        const weatherUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,precipitation_probability,precipitation,rain,showers,surface_pressure,wind_speed_10m,wind_direction_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,wind_speed_10m_max&hourly=temperature_2m,precipitation_probability,weather_code&timezone=auto&forecast_days=5&lang=es';
         const response = await fetch(weatherUrl);
         const data = await response.json();
         const cityName = name;
@@ -189,6 +223,11 @@ function displayWeather(data, cityName, cityCountry, lat, lon) {
     
     // Mostrar lugares cercanos
     mostrarLugaresCercanos(lat, lon);
+    
+    // Mostrar pronóstico
+    if (data.daily) {
+        displayForecast(data.daily);
+    }
     
     // Habilitar botón de búsqueda
     hideLoading();
