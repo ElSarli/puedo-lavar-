@@ -2,16 +2,16 @@ const rainThreshold = 60;
 let filtroActual = 'todos';
 
 const lugaresDB = [
-    { nombre: "Lavadero Express", direccion: "Av. Principal 123", lat: -34.6, lon: -58.4, tipo: "auto" },
-    { nombre: "Lavandería Central", direccion: " calle 25 de Mayo 45", lat: -34.61, lon: -58.38, tipo: "ropa" },
-    { nombre: "AutoLimpio", direccion: "Av. San Martín 200", lat: -34.58, lon: -58.42, tipo: "auto" },
-    { nombre: "Wash & Dry", direccion: "Av. del Libertador 350", lat: -34.59, lon: -58.39, tipo: "ropa" },
-    { nombre: "Lavadero 24hs", direccion: "Av. Rivadavia 500", lat: -34.62, lon: -58.41, tipo: "auto" },
-    { nombre: "EcoLimpio", direccion: "Calle Juan B. Justo 80", lat: -34.57, lon: -58.43, tipo: "ropa" },
-    { nombre: "CarWash Premium", direccion: "Av. Buenos Aires 120", lat: -34.605, lon: -58.385, tipo: "auto" },
-    { nombre: "LavaFácil", direccion: "Av. Córdoba 450", lat: -34.595, lon: -58.395, tipo: "ropa" },
-    { nombre: "FullWash", direccion: "Calle Mitre 250", lat: -34.615, lon: -58.405, tipo: "auto" },
-    { nombre: "Tintorería Express", direccion: "Av. Santa Fe 300", lat: -34.585, lon: -58.375, tipo: "ropa" }
+    { nombre: "Lavadero Express", direccion: "Av. Principal 123", lat: -34.6, lon: -58.4, tipo: "auto", horario: "Lun-Sáb 8-20h", precio: "$3500", foto: "https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?w=200&h=150&fit=crop" },
+    { nombre: "Lavandería Central", direccion: "Calle 25 de Mayo 45", lat: -34.61, lon: -58.38, tipo: "ropa", horario: "Lun-Sáb 9-21h", precio: "$1200 x kg", foto: "https://images.unsplash.com/photo-1545173168-9f1947eebb7f?w=200&h=150&fit=crop" },
+    { nombre: "AutoLimpio", direccion: "Av. San Martín 200", lat: -34.58, lon: -58.42, tipo: "auto", horario: "Lun-Dom 7-22h", precio: "$4000", foto: "https://images.unsplash.com/photo-1580674285054-bed31e145f59?w=200&h=150&fit=crop" },
+    { nombre: "Wash & Dry", direccion: "Av. del Libertador 350", lat: -34.59, lon: -58.39, tipo: "ropa", horario: "Lun-Vie 8-20h", precio: "$1500 x kg", foto: "https://images.unsplash.com/photo-1582735689369-4fe89db7114c?w=200&h=150&fit=crop" },
+    { nombre: "Lavadero 24hs", direccion: "Av. Rivadavia 500", lat: -34.62, lon: -58.41, tipo: "auto", horario: "24 horas", precio: "$5000", foto: "https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=200&h=150&fit=crop" },
+    { nombre: "EcoLimpio", direccion: "Calle Juan B. Justo 80", lat: -34.57, lon: -58.43, tipo: "ropa", horario: "Lun-Sáb 9-18h", precio: "$1000 x kg", foto: "https://images.unsplash.com/photo-1610557892470-55d9e80c0bce?w=200&h=150&fit=crop" },
+    { nombre: "CarWash Premium", direccion: "Av. Buenos Aires 120", lat: -34.605, lon: -58.385, tipo: "auto", horario: "Lun-Sáb 8-20h", precio: "$6000", foto: "https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?w=200&h=150&fit=crop" },
+    { nombre: "LavaFácil", direccion: "Av. Córdoba 450", lat: -34.595, lon: -58.395, tipo: "ropa", horario: "Lun-Vie 9-19h", precio: "$800 x kg", foto: "https://images.unsplash.com/photo-1545173168-9f1947eebb7f?w=200&h=150&fit=crop" },
+    { nombre: "FullWash", direccion: "Calle Mitre 250", lat: -34.615, lon: -58.405, tipo: "auto", horario: "Lun-Dom 8-22h", precio: "$4500", foto: "https://images.unsplash.com/photo-1580674285054-bed31e145f59?w=200&h=150&fit=crop" },
+    { nombre: "Tintorería Express", direccion: "Av. Santa Fe 300", lat: -34.585, lon: -58.375, tipo: "ropa", horario: "Lun-Sáb 9-20h", precio: "$2000 x kg", foto: "https://images.unsplash.com/photo-1582735689369-4fe89db7114c?w=200&h=150&fit=crop" }
 ];
 
 let coordenadasActuales = null;
@@ -127,11 +127,24 @@ function mostrarLugaresCercanos(lat, lon) {
     lugaresList.innerHTML = lugaresOrdenados.map(l => {
         const prom = getPromedioEstrellas(l.nombre);
         return '<div class="lugar-item">' +
-            '<div class="lugar-nombre">' + l.nombre + '</div>' +
-            '<div class="lugar-direccion">' + l.direccion + '</div>' +
-            '<span class="lugar-tipo ' + l.tipo + '">' + (l.tipo === 'auto' ? '🚗 Auto' : '👕 Ropa') + '</span>' +
-            '<div class="lugar-dist">📍 A ' + l.distancia.toFixed(1) + ' km</div>' +
+            '<div class="lugar-header">' +
+                '<img src="' + l.foto + '" class="lugar-foto" alt="' + l.nombre + '">' +
+                '<div class="lugar-info">' +
+                    '<div class="lugar-nombre">' + l.nombre + '</div>' +
+                    '<div class="lugar-direccion">' + l.direccion + '</div>' +
+                    '<span class="lugar-tipo ' + l.tipo + '">' + (l.tipo === 'auto' ? '🚗 Auto' : '👕 Ropa') + '</span>' +
+                    '<div class="lugar-dist">📍 A ' + l.distancia.toFixed(1) + ' km</div>' +
+                '</div>' +
+            '</div>' +
+            '<div class="lugar-detalles">' +
+                '<span class="lugar-horario">🕐 ' + l.horario + '</span>' +
+                '<span class="lugar-precio">💰 ' + l.precio + '</span>' +
+            '</div>' +
             renderEstrellas(prom, true, l.nombre) +
+            '<div class="lugar-acciones">' +
+                '<a href="https://www.google.com/maps/dir/?api=1&destination=' + l.lat + ',' + l.lon + '" target="_blank" class="accion-btn">🗺️ Cómo llegar</a>' +
+                '<button class="accion-btn" onclick="compartirUbicacion(\'' + l.nombre.replace(/'/g, "\\'") + '\',' + l.lat + ',' + l.lon + ')">📤 Compartir</button>' +
+            '</div>' +
         '</div>';
     }).join('');
     
@@ -144,6 +157,23 @@ function abrirResenna(nombre) {
     document.getElementById('review-lugar-nombre').textContent = nombre;
     document.getElementById('review-text').value = '';
     document.querySelectorAll('.review-stars span').forEach(s => s.classList.remove('active'));
+    
+    // Mostrar historial de reseñas
+    const historyDiv = document.getElementById('review-history');
+    const resenas = JSON.parse(localStorage.getItem('resenas_' + nombre) || '[]');
+    if (resenas.length === 0) {
+        historyDiv.innerHTML = '<p class="review-empty">Sin reseñas aún. ¡Sé el primero!</p>';
+    } else {
+        historyDiv.innerHTML = resenas.slice().reverse().map(r => {
+            let stars = '';
+            for (let i = 1; i <= 5; i++) stars += i <= r.estrellas ? '&#9733;' : '&#9734;';
+            const fecha = new Date(r.fecha).toLocaleDateString('es-AR');
+            return '<div class="review-item"><div class="review-item-stars">' + stars + '</div>' +
+                (r.comentario ? '<p class="review-item-text">' + r.comentario + '</p>' : '') +
+                '<span class="review-item-date">' + fecha + '</span></div>';
+        }).join('');
+    }
+    
     document.getElementById('review-modal').classList.add('visible');
     
     document.querySelectorAll('.review-stars span').forEach(s => {
@@ -178,6 +208,31 @@ document.getElementById('review-save').onclick = function() {
         mostrarLugaresCercanos(coordenadasActuales.lat, coordenadasActuales.lon);
     }
 };
+
+function compartirUbicacion(nombre, lat, lon) {
+    const texto = '📍 ' + nombre + '\n' + 'https://www.google.com/maps?q=' + lat + ',' + lon;
+    window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+}
+
+// Dark mode toggle
+document.getElementById('dark-toggle').onclick = function() {
+    document.body.classList.toggle('dark-mode');
+    this.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+    localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+};
+
+// Cargar dark mode guardado
+if (localStorage.getItem('darkMode') === 'true') {
+    document.body.classList.add('dark-mode');
+    document.getElementById('dark-toggle').textContent = '☀️';
+}
+
+// Auto-geolocalización al cargar
+setTimeout(() => {
+    if (!localStorage.getItem('lastCity')) {
+        getWeatherByLocation();
+    }
+}, 1000);
 
 // Filter buttons
 document.querySelectorAll('.filter-btn').forEach(btn => {

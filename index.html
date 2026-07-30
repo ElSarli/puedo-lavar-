@@ -13,6 +13,9 @@
     <header class="page-header">
         <h1 class="title"><span class="emoji">🌊</span> Puedo lavar?</h1>
         <p class="subtitle">¿Listo para lavar? Descubrilo ahora</p>
+        <div class="header-controls">
+            <button id="dark-toggle" class="dark-toggle">🌙</button>
+        </div>
     </header>
 
     <div class="app-wrapper">
@@ -119,6 +122,7 @@
         <div class="review-modal-content">
             <span id="review-close" class="review-close">&times;</span>
             <h3 id="review-lugar-nombre">Lavadero</h3>
+            <div id="review-history" class="review-history"></div>
             <div class="review-stars" id="review-stars">
                 <span data-val="1">&#9733;</span>
                 <span data-val="2">&#9733;</span>
@@ -126,8 +130,8 @@
                 <span data-val="4">&#9733;</span>
                 <span data-val="5">&#9733;</span>
             </div>
-            <textarea id="review-text" placeholder="Dejá tu comentario..." rows="3"></textarea>
-            <button id="review-save" class="promo-btn" style="background:linear-gradient(135deg,#10b981,#34d399)">Guardar reseña</button>
+            <textarea id="review-text" placeholder="Dejá tu comentario..." rows="2"></textarea>
+            <button id="review-save" class="promo-btn" style="background:linear-gradient(135deg,#10b981,#34d399);border:none;">Guardar reseña</button>
         </div>
     </div>
 
