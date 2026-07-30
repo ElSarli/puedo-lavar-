@@ -143,7 +143,7 @@ function abrirResenna(nombre) {
     document.getElementById('review-lugar-nombre').textContent = nombre;
     document.getElementById('review-text').value = '';
     document.querySelectorAll('.review-stars span').forEach(s => s.classList.remove('active'));
-    document.getElementById('review-modal').classList.remove('hidden');
+    document.getElementById('review-modal').classList.add('visible');
     
     document.querySelectorAll('.review-stars span').forEach(s => {
         s.onclick = function() {
@@ -157,7 +157,7 @@ function abrirResenna(nombre) {
 
 // Review modal events
 document.getElementById('review-close').onclick = function() {
-    document.getElementById('review-modal').classList.add('hidden');
+    document.getElementById('review-modal').classList.remove('visible');
 };
 
 document.getElementById('review-save').onclick = function() {
@@ -171,7 +171,7 @@ document.getElementById('review-save').onclick = function() {
     resenas.push({ estrellas, comentario, fecha: new Date().toISOString() });
     localStorage.setItem('resenas_' + nombre, JSON.stringify(resenas));
     
-    document.getElementById('review-modal').classList.add('hidden');
+    document.getElementById('review-modal').classList.remove('visible');
     
     if (coordenadasActuales) {
         mostrarLugaresCercanos(coordenadasActuales.lat, coordenadasActuales.lon);
