@@ -58,13 +58,14 @@ function initMap(lat, lon) {
     const mapDiv = document.getElementById('mapa');
     if (!mapDiv) return;
     
-    map = L.map('mapa').setView([lat, lon], 11);
+    document.getElementById('mapa-section').classList.remove('hidden');
+    
+    map = L.map('mapa', { zoomControl: true }).setView([lat, lon], 10);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap'
     }).addTo(map);
     
-    document.getElementById('mapa-section').classList.remove('hidden');
-    setTimeout(() => map.invalidateSize(), 300);
+    setTimeout(() => { if (map) map.invalidateSize(); }, 500);
 }
 
 function actualizarMapa(lat, lon) {
@@ -94,10 +95,8 @@ function actualizarMapa(lat, lon) {
         mapMarkers.push(marker);
     });
     
-    if (mapMarkers.length > 0) {
-        const group = L.featureGroup(mapMarkers);
-        map.fitBounds(group.getBounds().pad(0.1));
-    }
+    // Centrar en la ciudad con zoom 10 (aproximadamente 30km de radio)
+    map.setView([lat, lon], 10);
 }
 
 function mostrarLugaresCercanos(lat, lon) {
@@ -105,6 +104,9 @@ function mostrarLugaresCercanos(lat, lon) {
     if (!lugaresList) return;
     
     coordenadasActuales = { lat, lon };
+    
+    // Siempre mostrar el mapa centrado en la ciudad
+    initMap(lat, lon);
     
     let lugaresFiltrados = lugaresDB.map(l => ({
         ...l,
@@ -133,8 +135,7 @@ function mostrarLugaresCercanos(lat, lon) {
         '</div>';
     }).join('');
     
-    // Inicializar mapa
-    initMap(lat, lon);
+    // Agregar marcadores al mapa
     actualizarMapa(lat, lon);
 }
 
