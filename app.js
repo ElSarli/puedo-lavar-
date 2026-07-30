@@ -155,40 +155,39 @@ function abrirResenna(nombre) {
     });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('review-close').onclick = function() {
-        document.getElementById('review-modal').classList.add('hidden');
-    };
+// Review modal events
+document.getElementById('review-close').onclick = function() {
+    document.getElementById('review-modal').classList.add('hidden');
+};
+
+document.getElementById('review-save').onclick = function() {
+    const nombre = document.getElementById('review-lugar-nombre').textContent;
+    const estrellas = document.querySelectorAll('.review-stars span.active').length;
+    const comentario = document.getElementById('review-text').value.trim();
     
-    document.getElementById('review-save').onclick = function() {
-        const nombre = document.getElementById('review-lugar-nombre').textContent;
-        const estrellas = document.querySelectorAll('.review-stars span.active').length;
-        const comentario = document.getElementById('review-text').value.trim();
-        
-        if (estrellas === 0) { alert('Seleccioná al menos 1 estrella'); return; }
-        
-        const resenas = JSON.parse(localStorage.getItem('resenas_' + nombre) || '[]');
-        resenas.push({ estrellas, comentario, fecha: new Date().toISOString() });
-        localStorage.setItem('resenas_' + nombre, JSON.stringify(resenas));
-        
-        document.getElementById('review-modal').classList.add('hidden');
-        
-        // Refrescar lista y mapa
+    if (estrellas === 0) { alert('Seleccioná al menos 1 estrella'); return; }
+    
+    const resenas = JSON.parse(localStorage.getItem('resenas_' + nombre) || '[]');
+    resenas.push({ estrellas, comentario, fecha: new Date().toISOString() });
+    localStorage.setItem('resenas_' + nombre, JSON.stringify(resenas));
+    
+    document.getElementById('review-modal').classList.add('hidden');
+    
+    if (coordenadasActuales) {
+        mostrarLugaresCercanos(coordenadasActuales.lat, coordenadasActuales.lon);
+    }
+};
+
+// Filter buttons
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        filtroActual = btn.dataset.tipo;
         if (coordenadasActuales) {
             mostrarLugaresCercanos(coordenadasActuales.lat, coordenadasActuales.lon);
+            actualizarMapa(coordenadasActuales.lat, coordenadasActuales.lon);
         }
-    };
-    
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            filtroActual = btn.dataset.tipo;
-            if (coordenadasActuales) {
-                mostrarLugaresCercanos(coordenadasActuales.lat, coordenadasActuales.lon);
-                actualizarMapa(coordenadasActuales.lat, coordenadasActuales.lon);
-            }
-        });
     });
 });
 
